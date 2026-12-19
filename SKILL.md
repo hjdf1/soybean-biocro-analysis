@@ -33,6 +33,8 @@ Local clones are expected under `<project>/soybean-biocro-repos` unless the user
 5. **Visualize.** Create publication-ready `ggplot2` figures from computed data: trajectory plots with error bars, sensitivity heatmaps, control-vs-treatment barplots, and residual/model-observation plots. Use verified units and the official colorblind-friendly palette where consistent with the source scripts; save to the user's output directory.
 6. **Conclude from evidence.** Summarize computed effect sizes, model-observation metrics, sensitivity rankings, bootstrap uncertainty, and scenario comparisons. State data scope and limitations. If evidence is inconclusive, report that directly.
 
+For a bundled example of this workflow on the official SoyFACE and precomputed BioCro datasets, use or adapt `analysis/run_analysis.R` and consult `analysis/WORKFLOW_LOG.md` for verified commands, reproduction checks, and known input gaps. The generated report is in `docs/index.html`.
+
 ## Deliverables
 
 Keep a reproducible record containing:

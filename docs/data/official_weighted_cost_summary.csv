@@ -1,0 +1,3 @@
+"Set","N_years","official_weighted_cost","mean_raw_cost","RMSE_equivalent"
+"Official optimization years (2002, 2005)",2,11.77,0.117742944284406,0.343136917693806
+"All four example years (2002, 2004, 2005, 2006)",4,13.295,0.13295581619572,0.364631068610067

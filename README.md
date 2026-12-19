@@ -33,3 +33,18 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\verify_local_rep
 ```
 
 The skill covers data preprocessing, exploratory analysis, official model/sensitivity workflow reuse, publication-ready visualization, and evidence-based conclusions. It requires verification of local files and uses web GitHub when a file is missing or upstream documentation differs.
+
+## Official-example analysis and report
+
+This repository also contains a reproducible analysis of the official Soybean-BioCro example datasets:
+
+- Report (GitHub Pages): <https://hjdf1.github.io/soybean-biocro-analysis/>
+- Analysis script: [`analysis/run_analysis.R`](analysis/run_analysis.R)
+- Workflow and reproduction log: [`analysis/WORKFLOW_LOG.md`](analysis/WORKFLOW_LOG.md)
+- Generated tables, figures, and report source: [`docs/`](docs/)
+
+Example command (adjust paths to your local official-repository checkout):
+
+```bash
+Rscript analysis/run_analysis.R --repo-root=/path/to/soybean-biocro-repos --out-dir=docs
+```

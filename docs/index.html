@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Soybean-BioCro 官方示例数据分析报告</title>
+  <meta name="description" content="基于官方 Soybean-BioCro、Soybean-Sensitivity 与 BioCro-ePhotosynthesis 示例数据的预处理、探索分析、统计复现与可视化报告">
+  <style>
+    :root {
+      --bg: #f7f8fa;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #5b6472;
+      --line: #dfe4ea;
+      --blue: #332288;
+      --green: #117733;
+      --gold: #999933;
+      --red: #882255;
+      --teal: #44aa99;
+      --soft-blue: #eef1fb;
+      --soft-red: #f8edf3;
+      --soft-green: #edf6ef;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", "Microsoft YaHei", Arial, sans-serif;
+      line-height: 1.72;
+      font-size: 16px;
+    }
+    header.hero {
+      background: linear-gradient(135deg, #1d1f66 0%, #332288 48%, #6b2a63 100%);
+      color: white;
+      padding: 54px 24px 42px;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    .hero h1 { margin: 0 0 10px; font-size: clamp(1.8rem, 4vw, 2.8rem); line-height: 1.2; }
+    .hero p.sub { margin: 0; max-width: 900px; color: #e7e5ff; font-size: 1.02rem; }
+    .hero .meta { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 10px; }
+    .badge { display: inline-block; padding: 5px 11px; border-radius: 999px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28); font-size: .86rem; }
+    .hero a { color: #fff; text-decoration: underline; }
+    nav { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.96); border-bottom: 1px solid var(--line); backdrop-filter: blur(8px); }
+    nav .wrap { display: flex; gap: 18px; overflow-x: auto; padding: 10px 20px; white-space: nowrap; font-size: .9rem; }
+    nav a { color: var(--muted); text-decoration: none; }
+    nav a:hover { color: var(--blue); }
+    main { padding: 28px 20px 70px; }
+    section { margin: 28px 0 44px; }
+    h2 { font-size: 1.6rem; margin: 0 0 16px; padding-bottom: 8px; border-bottom: 2px solid var(--line); }
+    h3 { font-size: 1.18rem; margin: 26px 0 10px; }
+    p { margin: 10px 0; }
+    a { color: var(--blue); }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; box-shadow: 0 2px 8px rgba(24,34,56,.04); }
+    .card h3 { margin: 0 0 8px; font-size: 1.02rem; }
+    .card .num { font-size: 1.55rem; font-weight: 700; color: var(--blue); display: block; line-height: 1.25; margin: 4px 0 6px; }
+    .card p { margin: 0; color: var(--muted); font-size: .92rem; }
+    .note { background: var(--soft-blue); border-left: 4px solid var(--blue); padding: 14px 16px; border-radius: 8px; margin: 14px 0; }
+    .warn { background: var(--soft-red); border-left: 4px solid var(--red); padding: 14px 16px; border-radius: 8px; margin: 14px 0; }
+    .ok { background: var(--soft-green); border-left: 4px solid var(--green); padding: 14px 16px; border-radius: 8px; margin: 14px 0; }
+    .table-wrap { overflow-x: auto; margin: 14px 0 20px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+    table { border-collapse: collapse; width: 100%; min-width: 660px; font-size: .92rem; }
+    th, td { padding: 9px 11px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: #f0f2f7; font-weight: 650; color: #313b4d; white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    figure { margin: 20px 0 26px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; box-shadow: 0 2px 8px rgba(24,34,56,.04); }
+    figure img { width: 100%; height: auto; display: block; border-radius: 8px; }
+    figcaption { margin-top: 10px; color: var(--muted); font-size: .88rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 18px; align-items: start; }
+    ul, ol { padding-left: 22px; }
+    li { margin: 6px 0; }
+    code { background: #f0f2f7; padding: 2px 6px; border-radius: 5px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .88em; }
+    pre { background: #1f2433; color: #e6e9f2; padding: 14px 16px; border-radius: 10px; overflow-x: auto; font-size: .87rem; line-height: 1.55; }
+    .links a { display: inline-block; margin: 4px 10px 4px 0; }
+    footer { border-top: 1px solid var(--line); padding-top: 20px; color: var(--muted); font-size: .88rem; }
+    @media (max-width: 700px) {
+      .hero { padding: 36px 18px 30px; }
+      main { padding: 20px 14px 50px; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <h1>Soybean-BioCro 官方示例数据分析报告</h1>
+      <p class="sub">使用 <code>soybean-biocro-analysis</code> Skill，对官方 Soybean-BioCro、Soybean-Sensitivity 与 BioCro-ePhotosynthesis 示例数据完成预处理、探索分析、统计评估、可视化与官方结果复现。</p>
+      <div class="meta">
+        <span class="badge">分析日期：2026-12-19</span>
+        <span class="badge">R 4.6.2</span>
+        <span class="badge">14 张图 · 29 张表</span>
+        <span class="badge">核心观测数据 0 缺失 · 0 重复</span>
+        <span class="badge"><a href="https://github.com/hjdf1/soybean-biocro-analysis">GitHub 仓库</a></span>
+      </div>
+    </div>
+  </header>
+
+  <nav>
+    <div class="wrap">
+      <a href="#summary">核心结论</a>
+      <a href="#methods">数据与流程</a>
+      <a href="#eda">观测数据 EDA</a>
+      <a href="#model-fit">模型拟合</a>
+      <a href="#ephoto">ePhotosynthesis 复现</a>
+      <a href="#sensitivity">敏感性分析</a>
+      <a href="#bootstrap">Bootstrap 不确定性</a>
+      <a href="#reproduction">官方复现核对</a>
+      <a href="#conclusions">结论与限制</a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <section id="summary">
+      <h2>核心结论摘要</h2>
+      <div class="cards">
+        <div class="card">
+          <h3>观测数据：CO₂ 提升生物量与 LAI</h3>
+          <span class="num">+5.98% 至 +25.03%</span>
+          <p>2002、2004、2005、2006 年最终观测的总地上部生物量在 elevated CO₂ 下均高于 ambient；2004–2006 年最终 LAI 提高 5.78%–39.27%。Pod 响应存在年际差异。</p>
+        </div>
+        <div class="card">
+          <h3>BioCro standalone 拟合表现</h3>
+          <span class="num">R² = 0.923</span>
+          <p>BioCro standalone（372 ppm）与 SoyFACE 观测的 Seed 拟合最好（RMSE 0.519 Mg/ha）；Stem、TotalAbove、RepTotal 的 R² 分别为 0.908、0.883、0.894。Leaf 与 LAI 拟合较弱。</p>
+        </div>
+        <div class="card">
+          <h3>ePhotosynthesis 增产效应</h3>
+          <span class="num">+6.24% 至 +7.33%</span>
+          <p>PGK-PRK（sf2）相对 Wildtype（sf1）在 4 个示例年份均提高种子产量，累计冠层同化提高 5.30%–6.25%，最大 LAI 提高 4.88%–5.23%。</p>
+        </div>
+        <div class="card">
+          <h3>Vcmax/Jmax 敏感性</h3>
+          <span class="num">+3.03% → +1.60%</span>
+          <p>CO₂=400 ppm 时 Vcmax/Jmax 各 +20% 使 Pod 提高 3.03%；CO₂ 升至 1000 ppm 时增益降至 1.60%。Jmax 增至 1.5 倍通常是网格中的最优边界，高 CO₂ 下增益递减。</p>
+        </div>
+        <div class="card">
+          <h3>Bootstrap 稳健性（CO₂=400）</h3>
+          <span class="num">+3.35% [1.46, 4.94]</span>
+          <p>1000 次 Bootstrap 显示最终 Pod 质量提高 3.35%（95% CI 1.46%–4.94%），最大 LAI 提高 6.40%（5.53%–7.25%），全部重采样均为正效应。</p>
+        </div>
+        <div class="card">
+          <h3>官方复现核对</h3>
+          <span class="num">&lt; 5×10⁻⁷</span>
+          <p>官方 Fig4 控制台指标的独立重算最大绝对误差为 4.85×10⁻⁷ 个百分点；ePhotosynthesis 种子产量与官方柱状图数据的最大绝对误差为 3.65×10⁻⁷ t/ha。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="methods">
+      <h2>数据来源、预处理与分析流程</h2>
+      <p>本次分析不使用真实田块原始观测，而是使用三个官方仓库自带的示例数据与预计算结果。所有文件路径、列名和维度均在分析前核对。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>数据模块</th><th>官方示例数据</th><th>用途</th></tr></thead>
+          <tbody>
+            <tr><td>SoyFACE 观测</td><td><code>Soybean-BioCro/Data/SoyFACE_data/*.csv</code></td><td>2002、2004、2005、2006 年 ambient/elevated CO₂ 生物量与 2004–2006 年 LAI 的清洗、EDA 和 CO₂ 效应分析</td></tr>
+            <tr><td>逐小时天气</td><td><code>Soybean-BioCro/Data/Weather_data/*_Bondville_IL_daylength.csv</code> 与 <code>Soybean-Sensitivity/Weather_data/2006..2015_*.csv</code></td><td>按播种—收获 DOY 切片，汇总生育期温度、降水、辐射和日长</td></tr>
+            <tr><td>BioCro standalone 输出</td><td><code>BioCro-ePhotosynthesis/Reproduce_Figs_isP/BioCro_standalone_CO2_372ppm.rds</code>（及 400 ppm）</td><td>与 SoyFACE 观测的生物量/LAI 对齐，计算 RMSE、MAE、Bias、R² 与官方归一化加权代价</td></tr>
+            <tr><td>ePhotosynthesis 日输出</td><td><code>results_r2_V2V13_sf{1,2}_{2002,2004,2005,2006}/results_ephoto_doy*.rds</code></td><td>独立重建最终 Grain、累计冠层同化、最大 LAI，并与官方 <code>plotting_barplot.R</code> 结果核对</td></tr>
+            <tr><td>敏感性网格输出</td><td><code>Soybean-Sensitivity/Sensitivity_run/results_rds/results_CO2_{400,600,800,1000}_stage0_05_withLAI_maxpod_new.rds</code></td><td>计算 Vcmax/Jmax 0.5–1.5 倍网格、四种 CO₂ 情景下 Pod、Shoot、An、LAI、WUE 的百分比变化</td></tr>
+            <tr><td>Bootstrap 输出</td><td><code>Soybean-Sensitivity/Sensitivity_run/results_bootstrap/*.rds</code></td><td>1000 次重采样下 V20J20 相对对照的 Pod、Shoot、最大 LAI 与分层同化不确定性</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>预处理与质量检查</h3>
+      <ul>
+        <li><strong>观测生物量：</strong>统一列名为 <code>DOY, Leaf, Stem, Pod</code>，合并均值与标准差；按误差传播计算 <code>Total = Leaf + Stem + Pod</code> 与 <code>Total_sd</code>。共 66 行，重复为 0，缺失为 0，负值为 0。</li>
+        <li><strong>观测 LAI：</strong>2004–2006 年 ambient/elevated 共 74 行，重复为 0，缺失为 0，负值为 0。</li>
+        <li><strong>天气数据：</strong>SoyFACE 4 年共 35,040 条逐小时记录；191 个缺失值全部位于未进入汇总的 <code>zen</code> 列（2002/2004/2005/2006 分别 10/10/16/155 个），温度、相对湿度、辐射和降水字段完整。敏感性 2006–2015 年按 DOY 150–280 切片后每年均为 131 天。</li>
+        <li><strong>器官映射：</strong>遵循官方 <code>plot_FigS1.R</code> 的口径：模型 <code>Grain</code> 对应观测 <code>Seed</code>，模型 <code>Shell</code> 对应观测 <code>Rep − Seed</code>，观测总生殖器官 <code>RepTotal = Rep</code> 对应模型 <code>Grain + Shell</code>。</li>
+        <li><strong>可追溯输出：</strong>清洗数据与全部统计表保存在 <code>docs/data/</code>；分析与官方脚本调用记录保存在 <a href="../analysis/WORKFLOW_LOG.md">analysis/WORKFLOW_LOG.md</a>。</li>
+      </ul>
+      <div class="note"><strong>天气背景：</strong>SoyFACE 示例年份生育期平均气温 19.69–23.09°C，累计降水 280.4–378.2，平均太阳辐射 454.0–509.8；2006–2015 年敏感性分析期平均气温 20.34–22.79°C，累计降水 262.1–656.3，年际波动明显。</div>
+    </section>
+
+    <section id="eda">
+      <h2>观测数据探索性分析（EDA）</h2>
+      <p>SoyFACE 示例数据展示了明显的季节性生长轨迹：生物量在营养生长后期至生殖生长中期快速积累，Pod 在后期占主导；LAI 在中期达到峰值后随衰老下降。elevated CO₂ 总体提高生物量，但不同器官与年份的响应并不完全一致。</p>
+
+      <figure>
+        <img src="assets/figures/01_observed_biomass_total.png" alt="SoyFACE observed total aboveground biomass">
+        <figcaption>图 1：SoyFACE 观测总地上部生物量（2002、2004、2005、2006；均值 ± SD）。elevated CO₂ 在多数观测日期高于 ambient CO₂。</figcaption>
+      </figure>
+
+      <div class="grid-2">
+        <figure>
+          <img src="assets/figures/02_observed_organ_ambient.png" alt="Observed organ biomass under ambient CO2">
+          <figcaption>图 2：ambient CO₂ 下 Leaf、Stem、Pod 的观测轨迹（均值 ± SD）。</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/figures/03_observed_lai.png" alt="Observed LAI">
+          <figcaption>图 3：2004–2006 年 ambient 与 elevated CO₂ 的 LAI 轨迹（均值 ± SD）。</figcaption>
+        </figure>
+      </div>
+
+      <h3>观测 CO₂ 效应（描述性统计）</h3>
+      <p>由于官方 SoyFACE 示例数据为处理均值 ± SD 而非原始重复观测，这里不进行推断性显著性检验。下表报告匹配 DOY 的器官百分比变化中位数（降低近零基线对均值的影响），以及最终观测的总生物量与 LAI 变化。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>年份</th><th class="num">Leaf 中位变化</th><th class="num">Stem 中位变化</th><th class="num">Pod 中位变化</th><th class="num">Total 中位变化</th><th class="num">最终 Total 变化</th><th class="num">最终 LAI 变化</th></tr></thead>
+          <tbody>
+            <tr><td>2002</td><td class="num">+17.20%</td><td class="num">+24.03%</td><td class="num">+2.49%</td><td class="num">+17.50%</td><td class="num">+5.98%</td><td class="num">—</td></tr>
+            <tr><td>2004</td><td class="num">+32.06%</td><td class="num">+28.51%</td><td class="num">+11.81%</td><td class="num">+26.17%</td><td class="num">+17.88%</td><td class="num">+39.27%</td></tr>
+            <tr><td>2005</td><td class="num">+4.61%</td><td class="num">+12.48%</td><td class="num">−23.32%</td><td class="num">+9.12%</td><td class="num">+13.78%</td><td class="num">+5.78%</td></tr>
+            <tr><td>2006</td><td class="num">+17.14%</td><td class="num">+32.01%</td><td class="num">+23.26%</td><td class="num">+28.50%</td><td class="num">+25.03%</td><td class="num">+21.92%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="warn"><strong>解释注意：</strong>部分早期观测日期的生物量接近 0，导致百分比变化对分母极敏感（例如早期 Pod/Leaf 的极端百分比）；因此报告同时给出中位数与最终观测差异，并对器官响应采用审慎表述。</div>
+
+      <figure>
+        <img src="assets/figures/04_observed_co2_effect.png" alt="Observed elevated-vs-ambient CO2 effect by year">
+        <figcaption>图 4：各年份匹配 DOY 的平均百分比差异；不同器官和年份之间存在异质性。</figcaption>
+      </figure>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>LAI 与叶片生物量高度同步</h3>
+          <p>LAI 与 Leaf 的 Pearson r = <strong>0.947</strong>，与 Stem r = 0.398；但与后期主导的 Pod 呈负相关（r = −0.396），体现叶面积峰值与籽粒灌浆期的时间错位。</p>
+        </div>
+        <div class="card">
+          <h3>总生物量由 Stem 与 Pod 共同驱动</h3>
+          <p>TotalAbove 与 Stem 的 r = <strong>0.861</strong>，与 Pod r = <strong>0.806</strong>；Leaf 与 Pod 的 r = −0.391，反映营养器官向生殖器官的物候转换。</p>
+        </div>
+      </div>
+
+      <figure>
+        <img src="assets/figures/14_weather_growing_season.png" alt="Growing-season weather">
+        <figcaption>图 14：SoyFACE 示例年份生育期日均温与累计降水（由官方逐小时天气数据按播种—收获 DOY 切片汇总）。</figcaption>
+      </figure>
+    </section>
+
+    <section id="model-fit">
+      <h2>BioCro standalone 模拟与观测对比</h2>
+      <p>使用 BioCro standalone（372 ppm）与 2002、2004、2005、2006 年 ambient SoyFACE 观测按 DOY 精确对齐（官方优化脚本口径：匹配 <code>sim$time</code> 与观测 <code>DOY</code>）。模型较好地再现了 Stem、Seed 与总生物量的季节动态，但 Leaf 和 LAI 的误差相对更大。</p>
+      <figure>
+        <img src="assets/figures/05_model_vs_observation.png" alt="BioCro standalone vs observed SoyFACE biomass">
+        <figcaption>图 5：实线为 BioCro standalone 模拟，点与误差棒为 SoyFACE 观测（均值 ± SD）。Seed 对应模型 Grain，Shell = Rep − Seed。</figcaption>
+      </figure>
+
+      <h3>合并年份模型—观测误差</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>器官/变量</th><th class="num">n</th><th class="num">RMSE</th><th class="num">MAE</th><th class="num">Bias</th><th class="num">R²</th><th class="num">Pearson r</th><th class="num">NRMSE / max obs</th></tr></thead>
+          <tbody>
+            <tr><td>Leaf (Mg/ha)</td><td class="num">33</td><td class="num">0.447</td><td class="num">0.313</td><td class="num">−0.178</td><td class="num">0.660</td><td class="num">0.862</td><td class="num">0.201</td></tr>
+            <tr><td>Stem (Mg/ha)</td><td class="num">33</td><td class="num">0.425</td><td class="num">0.343</td><td class="num">+0.049</td><td class="num">0.908</td><td class="num">0.954</td><td class="num">0.093</td></tr>
+            <tr><td>Shell (Mg/ha)</td><td class="num">33</td><td class="num">0.415</td><td class="num">0.277</td><td class="num">+0.104</td><td class="num">0.719</td><td class="num">0.862</td><td class="num">0.165</td></tr>
+            <tr><td>Seed (Mg/ha)</td><td class="num">33</td><td class="num">0.519</td><td class="num">0.290</td><td class="num">+0.237</td><td class="num">0.923</td><td class="num">0.982</td><td class="num">0.096</td></tr>
+            <tr><td>RepTotal (Mg/ha)</td><td class="num">33</td><td class="num">0.810</td><td class="num">0.537</td><td class="num">+0.341</td><td class="num">0.894</td><td class="num">0.968</td><td class="num">0.116</td></tr>
+            <tr><td>TotalAbove (Mg/ha)</td><td class="num">33</td><td class="num">1.166</td><td class="num">0.893</td><td class="num">+0.212</td><td class="num">0.883</td><td class="num">0.944</td><td class="num">0.105</td></tr>
+            <tr><td>LAI (m²/m²)</td><td class="num">37</td><td class="num">1.423</td><td class="num">1.033</td><td class="num">−0.693</td><td class="num">0.640</td><td class="num">0.885</td><td class="num">0.203</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>LAI 说明：</strong>2004/2005 年 LAI 的 R² 分别为 0.69/0.80，但 2006 年仅有 5 个观测点且模型明显低估（R² = −1.00，RMSE = 2.45），拉低了合并年份拟合。Leaf 和 LAI 的系统性负 Bias 表明模型在示例数据中对叶面积扩张存在低估。</p>
+
+      <figure>
+        <img src="assets/figures/06_model_fit_metrics.png" alt="Model fit metrics">
+        <figcaption>图 6：BioCro standalone 与 SoyFACE 观测的合并误差指标（Leaf、Stem、Shell、Seed、RepTotal、TotalAbove）。</figcaption>
+      </figure>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>官方归一化加权代价</h3>
+          <p>按 <code>ParameterOptimization/multiyear_BioCro_optim.R</code> 的缩放与权重公式重算：2002+2005（官方参数优化使用的年份）为 <strong>11.77</strong>（0–100 尺度，RMSE 等效 0.343）；四个示例年份为 <strong>13.295</strong>（RMSE 等效 0.365）。</p>
+        </div>
+        <div class="card">
+          <h3>模型 CO₂ 效应（372 → 400 ppm）</h3>
+          <p>最终 Grain 提高 <strong>+4.22% 至 +4.98%</strong>，最大 LAI 提高 <strong>+3.25% 至 +4.37%</strong>，累计冠层同化提高 <strong>+3.64% 至 +4.33%</strong>；方向与观测的 elevated CO₂ 正效应一致。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="ephoto">
+      <h2>BioCro-ePhotosynthesis 官方示例复现</h2>
+      <p>按官方 <code>plotting_barplot.R</code> 的日期规则与“每天保留 24 行、最后一天保留额外记录”的拼接逻辑，独立重建了 sf1（Wildtype）与 sf2（PGK-PRK）在四个年份的日输出，并与官方脚本生成的柱状图数据逐一核对。</p>
+      <div class="grid-2">
+        <figure>
+          <img src="assets/figures/07_ephoto_seed_yield_reproduction.png" alt="ePhotosynthesis seed yield">
+          <figcaption>图 7：ePhotosynthesis 种子产量重建与官方柱状图数据核对；柱顶标注为 sf2 相对 sf1 的增益。</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/figures/08_ephoto_cumulative_assimilation_2006.png" alt="Cumulative assimilation 2006">
+          <figcaption>图 8：2006 年累计冠层同化（t/ha）动态；PGK-PRK（sf2）高于 Wildtype（sf1）。</figcaption>
+        </figure>
+      </div>
+
+      <h3>独立重建结果与官方数据对比</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>年份</th><th class="num">官方 sf1</th><th class="num">重算 sf1</th><th class="num">官方 sf2</th><th class="num">重算 sf2</th><th class="num">最大绝对差 (t/ha)</th><th class="num">种子增益</th></tr></thead>
+          <tbody>
+            <tr><td>2002</td><td class="num">6.022625</td><td class="num">6.0226251</td><td class="num">6.464229</td><td class="num">6.4642292</td><td class="num">2.32×10⁻⁷</td><td class="num">+7.33%</td></tr>
+            <tr><td>2004</td><td class="num">6.171683</td><td class="num">6.1716832</td><td class="num">6.556794</td><td class="num">6.5567938</td><td class="num">2.34×10⁻⁷</td><td class="num">+6.24%</td></tr>
+            <tr><td>2005</td><td class="num">5.747718</td><td class="num">5.7477184</td><td class="num">6.123235</td><td class="num">6.1232352</td><td class="num">3.65×10⁻⁷</td><td class="num">+6.53%</td></tr>
+            <tr><td>2006</td><td class="num">5.416953</td><td class="num">5.4169528</td><td class="num">5.792958</td><td class="num">5.7929579</td><td class="num">2.46×10⁻⁷</td><td class="num">+6.94%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="ok"><strong>复现结论：</strong>ePhotosynthesis 种子产量重建与官方 <code>plotting_barplot.R</code> 数据在 6 位小数精度内完全一致，最大差异 3.65×10⁻⁷ t/ha，仅来自官方参考 CSV 的舍入。</div>
+      <p>除种子产量外，sf2 相对 sf1 的最终总生殖器官生物量提高 <strong>5.38%–6.41%</strong>，最大 LAI 提高 <strong>4.88%–5.23%</strong>，累计冠层同化提高 <strong>5.30%–6.25%</strong>。2006 年对照/处理分别为：种子产量 5.417/5.793 t/ha，累计同化 12.886/13.647 t/ha，最大 LAI 8.233/8.649。</p>
+      <p class="links"><a href="assets/reproduction/seed_yield_barplot_official_script.png">查看官方 plotting_barplot.R 输出 PNG</a><a href="data/ephoto_yield_reproduction_check.csv">下载产量复现核对表</a></p>
+    </section>
+
+    <section id="sensitivity">
+      <h2>Vcmax / Jmax 敏感性分析（Soybean-Sensitivity）</h2>
+      <p>从官方预计算的 21×21×10×3 数组中提取 DOY 260 的 Pod、Shoot、An、LAI 和 WUE，比较 Vcmax 与 Jmax 同步放大到 1.2 倍（V20J20）相对 1.0 倍基线的 10 年（2006–2015）平均百分比变化。</p>
+
+      <h3>Vcmax/Jmax +20% 对四项 CO₂ 情景的影响</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>CO₂ (ppm)</th><th class="num">Pod</th><th class="num">Shoot</th><th class="num">An_DailyMean</th><th class="num">LAI</th><th class="num">WUE</th></tr></thead>
+          <tbody>
+            <tr><td>400</td><td class="num">+3.03%</td><td class="num">+3.97%</td><td class="num">+4.09%</td><td class="num">+6.48%</td><td class="num">−0.00%</td></tr>
+            <tr><td>600</td><td class="num">+2.24%</td><td class="num">+3.11%</td><td class="num">+3.44%</td><td class="num">+5.30%</td><td class="num">−0.62%</td></tr>
+            <tr><td>800</td><td class="num">+1.84%</td><td class="num">+2.62%</td><td class="num">+2.84%</td><td class="num">+4.54%</td><td class="num">−0.15%</td></tr>
+            <tr><td>1000</td><td class="num">+1.60%</td><td class="num">+2.30%</td><td class="num">+2.59%</td><td class="num">+4.01%</td><td class="num">−0.82%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>规律：</strong>Pod、Shoot、An 和 LAI 的正效应随 CO₂ 升高而递减；WUE 的变化幅度很小且在年份间波动（SD 约 0.4%–2.1%），不足以支持稳定的方向性结论。</p>
+
+      <div class="grid-2">
+        <figure>
+          <img src="assets/figures/09_sensitivity_heatmap_co2_400.png" alt="Sensitivity heatmap CO2 400">
+          <figcaption>图 9：CO₂ = 400 ppm 下 Vcmax × Jmax 网格（0.5–1.5 倍）对 Pod、Shoot、An_DailyMean、LAI 的平均百分比影响。</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/figures/10_sensitivity_heatmap_co2_1000.png" alt="Sensitivity heatmap CO2 1000">
+          <figcaption>图 10：CO₂ = 1000 ppm 下的同一敏感性网格；高 CO₂ 下正向响应明显收缩。</figcaption>
+        </figure>
+      </div>
+
+      <figure>
+        <img src="assets/figures/11_sensitivity_co2_comparison.png" alt="Sensitivity across CO2 scenarios">
+        <figcaption>图 11：Vcmax/Jmax 各 +20% 在 400、600、800、1000 ppm 下的平均效应（均值 ± 年际 SD）。</figcaption>
+      </figure>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>CO₂ = 400 ppm 网格最优区域</h3>
+          <p>Pod 最大 +4.63%（Vcmax=1.45、Jmax=1.5），Shoot 最大 +6.20%（1.25、1.5），An_DailyMean 最大 +6.50%（1.35、1.5），LAI 最大 +10.35%（1.40、1.5）。Jmax 在多个指标上达到上边界 1.5。</p>
+        </div>
+        <div class="card">
+          <h3>CO₂ = 1000 ppm 网格最优区域</h3>
+          <p>Pod 最大 +2.34%（1.5、1.5），Shoot 最大 +3.35%（1.35、1.5），An_DailyMean 最大 +3.50%（1.25、1.5），LAI 最大 +5.78%（0.85、1.5）。高 CO₂ 下最优 Vcmax 更偏向中等或较低水平。</p>
+        </div>
+      </div>
+
+      <h3>官方 Fig4 指标精确复现核对</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>指标（CO₂=800, V=J=1.2 vs 1.0, DOY 260）</th><th class="num">官方控制台输出</th><th class="num">独立重算</th><th class="num">绝对误差</th></tr></thead>
+          <tbody>
+            <tr><td>Pod</td><td class="num">1.842764%</td><td class="num">1.8427635%</td><td class="num">4.85×10⁻⁷</td></tr>
+            <tr><td>Shoot</td><td class="num">2.621363%</td><td class="num">2.6213631%</td><td class="num">1.40×10⁻⁷</td></tr>
+            <tr><td>An_DailyMax</td><td class="num">6.332263%</td><td class="num">6.3322631%</td><td class="num">1.18×10⁻⁷</td></tr>
+            <tr><td>An_DailyMean</td><td class="num">2.839446%</td><td class="num">2.8394464%</td><td class="num">3.54×10⁻⁷</td></tr>
+            <tr><td>LAI</td><td class="num">4.538855%</td><td class="num">4.5388553%</td><td class="num">3.05×10⁻⁷</td></tr>
+            <tr><td>WUE</td><td class="num">−0.1482778%</td><td class="num">−0.1482778%</td><td class="num">4.25×10⁻⁸</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="bootstrap">
+      <h2>Bootstrap 不确定性与分层同化机制</h2>
+      <p>使用官方 CO₂=400、Vcmax/Jmax 各 1.2 倍的 1000 次 Bootstrap 重采样结果，评估 V20J20 相对对照的效应分布与 95% 区间。</p>
+      <figure>
+        <img src="assets/figures/12_bootstrap_uncertainty.png" alt="Bootstrap uncertainty">
+        <figcaption>图 12：左：最终 Pod 质量百分比变化的 Bootstrap 分布（竖线为均值与 95% 区间）；右：分层同化指标的平均变化与 95% Bootstrap 区间。</figcaption>
+      </figure>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>指标</th><th class="num">对照均值</th><th class="num">V20J20 均值</th><th class="num">平均变化</th><th class="num">95% 区间</th><th class="num">P(change &gt; 0)</th></tr></thead>
+          <tbody>
+            <tr><td>最终 Pod 质量 (Mg/ha)</td><td class="num">6.713</td><td class="num">6.942</td><td class="num">+3.35%</td><td class="num">[1.46%, 4.94%]</td><td class="num">1.000</td></tr>
+            <tr><td>最终 Shoot 质量 (Mg/ha)</td><td class="num">9.626</td><td class="num">10.024</td><td class="num">+4.12%</td><td class="num">[2.97%, 5.14%]</td><td class="num">1.000</td></tr>
+            <tr><td>最大 LAI</td><td class="num">7.283</td><td class="num">7.750</td><td class="num">+6.40%</td><td class="num">[5.53%, 7.25%]</td><td class="num">1.000</td></tr>
+            <tr><td>An sunlit</td><td class="num">7.120</td><td class="num">7.515</td><td class="num">+5.55%</td><td class="num">[4.67%, 6.34%]</td><td class="num">1.000</td></tr>
+            <tr><td>An shaded</td><td class="num">−0.463</td><td class="num">−0.480</td><td class="num">−3.76%</td><td class="num">[−5.71%, −0.89%]</td><td class="num">0.011</td></tr>
+            <tr><td>An max sunlit</td><td class="num">22.629</td><td class="num">24.670</td><td class="num">+9.02%</td><td class="num">[8.07%, 9.89%]</td><td class="num">1.000</td></tr>
+            <tr><td>An max shaded</td><td class="num">0.961</td><td class="num">0.919</td><td class="num">−4.31%</td><td class="num">[−6.84%, 2.60%]</td><td class="num">0.129</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note"><strong>机制解释：</strong>Vcmax/Jmax 提升显著增加阳叶同化与整株 Pod 质量；但最大 LAI 增加会增强冠层自遮阴，导致阴叶同化出现负向变化（An shaded −3.76%，95% CI 不含 0；An max shaded 的区间跨 0，证据较弱）。因此，冠层层面的收益取决于阳叶增益与自遮阴代价的平衡。</div>
+    </section>
+
+    <section id="reproduction">
+      <h2>与官方源码/文档的复现对比</h2>
+      <p>官方脚本在独立副本中重新执行，未修改原始仓库。所有数值核对结果、官方参考值和复现 PDF 均保留在仓库中。</p>
+      <figure>
+        <img src="assets/figures/13_reproduction_similarity.png" alt="Official figure reproduction similarity">
+        <figcaption>图 13：重新生成的官方图与仓库预存官方图的第 1 页 36 dpi 像素比较（Pearson r 与平均绝对误差）。</figcaption>
+      </figure>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>复现图</th><th class="num">官方字节</th><th class="num">重生成字节</th><th class="num">页数</th><th class="num">像素 r</th><th class="num">像素 MAE</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>Sensitivity Fig1</td><td class="num">90,245</td><td class="num">120,976</td><td class="num">1 / 1</td><td class="num">0.403</td><td class="num">0.2463</td><td>大型多面板热图；受 R/ggplot2 版本与字体替换影响最明显</td></tr>
+            <tr><td>Sensitivity Fig2</td><td class="num">167,852</td><td class="num">193,765</td><td class="num">1 / 1</td><td class="num">0.513</td><td class="num">0.0944</td><td>同上；输入 RDS 与官方完全一致</td></tr>
+            <tr><td>Sensitivity Fig4</td><td class="num">23,259</td><td class="num">23,064</td><td class="num">1 / 1</td><td class="num">0.977</td><td class="num">0.0017</td><td>数值与像素均高度一致</td></tr>
+            <tr><td>ePhoto FigS1</td><td class="num">2,638,136</td><td class="num">2,639,876</td><td class="num">1 / 1</td><td class="num">0.771</td><td class="num">0.0386</td><td>观测—模型四面板图；字体/图例位置差异导致部分像素偏差</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="ok"><strong>数值复现结论：</strong>官方 Fig4 控制台输出的 6 个指标与独立重算结果最大误差 4.85×10⁻⁷ 个百分点；ePhotosynthesis 4 年种子产量与官方 <code>plotting_barplot.R</code> 数据最大误差 3.65×10⁻⁷ t/ha；所有官方脚本退出码均为 0。</div>
+      <div class="warn"><strong>透明说明：</strong>官方仓库 <code>Soybean-Sensitivity</code> 缺少 <code>run_fig4.R</code> 读取但从未使用的 <code>climate_metrics_CO2_*.rds</code>，复现副本中使用了 <code>NULL</code> 占位文件，不影响任何计算或绘图结果；<code>BioCro-ePhotosynthesis</code> 默认 2006 天气文件与 <code>BioCro_standalone_doy240.rds</code> 在官方仓库中缺失，未伪造或用其他文件替代；克隆 ZIP 中子模块目录为空，因此未使用源码重跑 BioCro 模型，而是基于官方预计算输出完成复现。</div>
+      <p class="links"><a href="assets/reproduction/Fig1_regenerated.pdf">Fig1 重生成 PDF</a><a href="assets/reproduction/Fig2_regenerated.pdf">Fig2 重生成 PDF</a><a href="assets/reproduction/Fig4_regenerated.pdf">Fig4 重生成 PDF</a><a href="assets/reproduction/FigS1_regenerated.pdf">FigS1 重生成 PDF</a></p>
+    </section>
+
+    <section id="conclusions">
+      <h2>有证据支撑的研究结论</h2>
+      <ol>
+        <li><strong>观测层面：</strong>SoyFACE 示例中 elevated CO₂ 通常提高 Leaf、Stem 和总地上部生物量；四年最终总生物量分别增加 5.98%、17.88%、13.78%、25.03%，2004–2006 年最终 LAI 增加 5.78%–39.27%。Pod 的响应受年份和生育期影响（如 2005 年中位数为 −23.32%，但最终观测为 +5.29%），因此不能把单一季节均值当作稳定效应。</li>
+        <li><strong>模型拟合：</strong>BioCro standalone（372 ppm）对 Seed（R²=0.923、RMSE=0.519 Mg/ha）、Stem（0.908、0.425）、TotalAbove（0.883、1.166）和 RepTotal（0.894、0.810）具有较好的季节动态再现能力；对 Leaf（0.660）和 LAI（0.640、RMSE=1.423）的拟合较弱，且存在系统性低估（Bias 分别为 −0.178 和 −0.693）。</li>
+        <li><strong>ePhotosynthesis 增益：</strong>在 2002、2004、2005、2006 四个官方示例年份中，PGK-PRK（sf2）相对 Wildtype（sf1）使种子产量提高 6.24%–7.33%，最终总生殖器官生物量提高 5.38%–6.41%，累计冠层同化提高 5.30%–6.25%。2006 年对照/处理种子产量为 5.417/5.793 t/ha；独立重建与官方柱状图数据精确一致。</li>
+        <li><strong>敏感性大小与条件：</strong>Vcmax/Jmax 各 +20% 在 CO₂=400 ppm 时使 Pod 提高 3.03%、LAI 提高 6.48%、An_DailyMean 提高 4.09%；到 CO₂=1000 ppm 时分别降至 1.60%、4.01%、2.59%。网格搜索显示 Jmax=1.5 倍在多数指标上为最优边界，适度提高 Vcmax 可进一步增益，但 CO₂ 升高会削弱这种增益。</li>
+        <li><strong>不确定性与冠层权衡：</strong>CO₂=400 ppm 的 1000 次 Bootstrap 显示最终 Pod +3.35%（95% CI 1.46%–4.94%）、最大 LAI +6.40%（5.53%–7.25%）、阳叶 An +5.55%（4.67%–6.34%）、最大阳叶 An +9.02%（8.07%–9.89%）；阴叶 An 出现负向响应（−3.76%，95% CI −5.71% 至 −0.89%），说明提高光合能力需要同时考虑叶面积扩张带来的自遮阴和冠层内光分配。</li>
+        <li><strong>复现可靠性：</strong>数值与脚本层面实现精确复现（Fig4 最大误差 4.85×10⁻⁷ 个百分点；ePhotosynthesis 种子产量最大误差 3.65×10⁻⁷ t/ha；官方脚本全部退出 0）。PDF 像素比较显示 Fig4（r=0.977）和 FigS1（r=0.771）高度一致，Fig1/Fig2（r=0.403/0.513）受新版 R/ggplot2 与字体渲染差异影响；页数与页面尺寸均一致，且使用完全相同的官方输入与脚本。</li>
+      </ol>
+
+      <h3>适用范围与限制</h3>
+      <ul>
+        <li>示例数据为处理均值 ± SD 和预计算模型输出，不是田块原始重复；观测 CO₂ 效应仅作描述性比较，不作推断性显著性宣称。</li>
+        <li>模拟结论针对 SoyFACE/官方参数化的大豆品种与模型版本，不能直接外推到其他气候、土壤或栽培管理。</li>
+        <li>本次数据不包含施氮量、分期施氮、根际 pH/速效养分/土壤酶等田间观测，因此报告不延伸讨论这些未观测变量。</li>
+        <li>BioCro 源码子模块在 ZIP 副本中为空，未进行从源码重新编译与整季模型重跑；复现基于官方提供的预计算结果与官方绘图/统计脚本。</li>
+      </ul>
+    </section>
+
+    <section id="downloads">
+      <h2>数据、代码与复现记录下载</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>分析代码与记录</h3>
+          <p class="links">
+            <a href="../analysis/run_analysis.R">analysis/run_analysis.R</a>
+            <a href="../analysis/WORKFLOW_LOG.md">analysis/WORKFLOW_LOG.md</a>
+            <a href="../analysis/reference/official_fig4_console_values.csv">Fig4 官方参考值</a>
+            <a href="../analysis/reference/official_seed_yield_barplot_data.csv">ePhoto 官方产量参考值</a>
+            <a href="../analysis/package_versions.txt">包版本记录</a>
+          </p>
+        </div>
+        <div class="card">
+          <h3>核心输出</h3>
+          <p class="links">
+            <a href="data/summary_metrics.json">summary_metrics.json</a>
+            <a href="data/quality_checks.csv">quality_checks.csv</a>
+            <a href="data/observed_biomass_clean.csv">observed_biomass_clean.csv</a>
+            <a href="data/model_observation_metrics.csv">model_observation_metrics.csv</a>
+            <a href="data/sensitivity_official_fig4_check.csv">sensitivity_official_fig4_check.csv</a>
+            <a href="data/ephoto_yield_reproduction_check.csv">ephoto_yield_reproduction_check.csv</a>
+            <a href="data/bootstrap_yield_lai_summary.csv">bootstrap_yield_lai_summary.csv</a>
+            <a href="data/pdf_reproduction_comparison.csv">pdf_reproduction_comparison.csv</a>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p>本报告由 <a href="https://github.com/hjdf1/soybean-biocro-analysis">hjdf1/soybean-biocro-analysis</a> Skill 生成。上游参考仓库：
+        <a href="https://github.com/cropsinsilico/Soybean-BioCro">Soybean-BioCro</a>、
+        <a href="https://github.com/cropsinsilico/Soybean-Sensitivity">Soybean-Sensitivity</a>、
+        <a href="https://github.com/Matthews-Research-Group/BioCro-ePhotosynthesis">BioCro-ePhotosynthesis</a>。</p>
+      <p>生成时间：2026-12-19 · 运行环境：R 4.6.2 · 官方脚本复现与独立重算结果见上方表格。</p>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,336 @@
+{
+  "generated_at": "2026-12-19 22:32:04.760665",
+  "repo_root": "C:/Users/suif/Documents/ChatGPT/soybean_work/soybean-biocro-repos",
+  "observed": {
+    "biomass_rows": 66,
+    "lai_rows": 74,
+    "years": [2002, 2004, 2005, 2006],
+    "max_total_mean": 13.154072,
+    "max_lai_mean": 7.89,
+    "co2_effect_mean_pct": {
+      "LAI": 13.032826,
+      "Leaf": 31.615677,
+      "Pod": 2.711648,
+      "Stem": 26.439848,
+      "Total": 21.652882
+    }
+  },
+  "model_fit_pooled": {
+    "LAI": [
+      {
+        "Year": "Pooled",
+        "Organ": "LAI",
+        "n": 37,
+        "obs_mean": 3.569347,
+        "sim_mean": 2.875893,
+        "RMSE": 1.423021,
+        "MAE": 1.033257,
+        "Bias": -0.693454,
+        "R2": 0.639596,
+        "Pearson_r": 0.884965,
+        "NRMSE_over_max_obs": 0.202565
+      }
+    ],
+    "Leaf": [
+      {
+        "Year": "Pooled",
+        "Organ": "Leaf",
+        "n": 33,
+        "obs_mean": 1.012384,
+        "sim_mean": 0.834587,
+        "RMSE": 0.446609,
+        "MAE": 0.312906,
+        "Bias": -0.177798,
+        "R2": 0.660003,
+        "Pearson_r": 0.861888,
+        "NRMSE_over_max_obs": 0.201351
+      }
+    ],
+    "RepTotal": [
+      {
+        "Year": "Pooled",
+        "Organ": "RepTotal",
+        "n": 33,
+        "obs_mean": 2.200387,
+        "sim_mean": 2.541467,
+        "RMSE": 0.809735,
+        "MAE": 0.536829,
+        "Bias": 0.341081,
+        "R2": 0.894009,
+        "Pearson_r": 0.967897,
+        "NRMSE_over_max_obs": 0.115528
+      }
+    ],
+    "Seed": [
+      {
+        "Year": "Pooled",
+        "Organ": "Seed",
+        "n": 33,
+        "obs_mean": 1.433849,
+        "sim_mean": 1.670523,
+        "RMSE": 0.519456,
+        "MAE": 0.2898,
+        "Bias": 0.236673,
+        "R2": 0.923297,
+        "Pearson_r": 0.981727,
+        "NRMSE_over_max_obs": 0.095958
+      }
+    ],
+    "Shell": [
+      {
+        "Year": "Pooled",
+        "Organ": "Shell",
+        "n": 33,
+        "obs_mean": 0.766537,
+        "sim_mean": 0.870944,
+        "RMSE": 0.414784,
+        "MAE": 0.276644,
+        "Bias": 0.104407,
+        "R2": 0.719213,
+        "Pearson_r": 0.862042,
+        "NRMSE_over_max_obs": 0.165234
+      }
+    ],
+    "Stem": [
+      {
+        "Year": "Pooled",
+        "Organ": "Stem",
+        "n": 33,
+        "obs_mean": 2.370119,
+        "sim_mean": 2.418742,
+        "RMSE": 0.4248,
+        "MAE": 0.343434,
+        "Bias": 0.048623,
+        "R2": 0.908146,
+        "Pearson_r": 0.953718,
+        "NRMSE_over_max_obs": 0.093243
+      }
+    ],
+    "TotalAbove": [
+      {
+        "Year": "Pooled",
+        "Organ": "TotalAbove",
+        "n": 33,
+        "obs_mean": 5.582889,
+        "sim_mean": 5.794796,
+        "RMSE": 1.166458,
+        "MAE": 0.892899,
+        "Bias": 0.211906,
+        "R2": 0.882712,
+        "Pearson_r": 0.944242,
+        "NRMSE_over_max_obs": 0.104986
+      }
+    ]
+  },
+  "official_weighted_cost": {
+    "All four example years (2002, 2004, 2005, 2006)": [
+      {
+        "Set": "All four example years (2002, 2004, 2005, 2006)",
+        "N_years": 4,
+        "official_weighted_cost": 13.295,
+        "mean_raw_cost": 0.132956,
+        "RMSE_equivalent": 0.364631
+      }
+    ],
+    "Official optimization years (2002, 2005)": [
+      {
+        "Set": "Official optimization years (2002, 2005)",
+        "N_years": 2,
+        "official_weighted_cost": 11.77,
+        "mean_raw_cost": 0.117743,
+        "RMSE_equivalent": 0.343137
+      }
+    ]
+  },
+  "ephoto": {
+    "mean_seed_gain_pct": 6.761742,
+    "min_seed_gain_pct": 6.239961,
+    "max_seed_gain_pct": 7.332419,
+    "max_abs_yield_diff": 3.645673e-07
+  },
+  "sensitivity": {
+    "fig4_verified": true,
+    "fig4_max_abs_diff": 4.852652e-07,
+    "v20j20_co2_400": [
+      {
+        "Metric": "Pod",
+        "mean_pct_change": 3.030773
+      },
+      {
+        "Metric": "Shoot",
+        "mean_pct_change": 3.972691
+      },
+      {
+        "Metric": "An_DailyMean",
+        "mean_pct_change": 4.092794
+      },
+      {
+        "Metric": "WUE",
+        "mean_pct_change": -0.002897
+      },
+      {
+        "Metric": "LAI",
+        "mean_pct_change": 6.476106
+      }
+    ],
+    "v20j20_co2_1000": [
+      {
+        "Metric": "Pod",
+        "mean_pct_change": 1.596333
+      },
+      {
+        "Metric": "Shoot",
+        "mean_pct_change": 2.303507
+      },
+      {
+        "Metric": "An_DailyMean",
+        "mean_pct_change": 2.591699
+      },
+      {
+        "Metric": "WUE",
+        "mean_pct_change": -0.823504
+      },
+      {
+        "Metric": "LAI",
+        "mean_pct_change": 4.009364
+      }
+    ]
+  },
+  "bootstrap": {
+    "Final pod mass (Mg/ha)": [
+      {
+        "Metric": "Final pod mass (Mg/ha)",
+        "n_boot": 1000,
+        "mean_control": 6.713458,
+        "mean_V20J20": 6.94178,
+        "mean_pct_change": 3.352413,
+        "sd_pct_change": 0.887503,
+        "ci_low": 1.459617,
+        "ci_high": 4.938703,
+        "prob_positive": 1
+      }
+    ],
+    "Final shoot mass (Mg/ha)": [
+      {
+        "Metric": "Final shoot mass (Mg/ha)",
+        "n_boot": 1000,
+        "mean_control": 9.625862,
+        "mean_V20J20": 10.024348,
+        "mean_pct_change": 4.121064,
+        "sd_pct_change": 0.555755,
+        "ci_low": 2.971977,
+        "ci_high": 5.137069,
+        "prob_positive": 1
+      }
+    ],
+    "Maximum LAI": [
+      {
+        "Metric": "Maximum LAI",
+        "n_boot": 1000,
+        "mean_control": 7.283448,
+        "mean_V20J20": 7.750141,
+        "mean_pct_change": 6.398892,
+        "sd_pct_change": 0.432783,
+        "ci_low": 5.525736,
+        "ci_high": 7.24766,
+        "prob_positive": 1
+      }
+    ]
+  },
+  "weather": {
+    "2002": [
+      {
+        "Year": 2002,
+        "n_hours": 3288,
+        "n_days": 137,
+        "mean_temp": 22.344104,
+        "total_precip": 378.206,
+        "mean_rh": 0.711878,
+        "mean_solar": 468.370156,
+        "mean_day_length": 13.750794
+      }
+    ],
+    "2004": [
+      {
+        "Year": 2004,
+        "n_hours": 3384,
+        "n_days": 141,
+        "mean_temp": 19.694821,
+        "total_precip": 367.284,
+        "mean_rh": 0.722733,
+        "mean_solar": 454.015793,
+        "mean_day_length": 13.7773
+      }
+    ],
+    "2005": [
+      {
+        "Year": 2005,
+        "n_hours": 2952,
+        "n_days": 123,
+        "mean_temp": 23.085086,
+        "total_precip": 311.15,
+        "mean_rh": 0.73072,
+        "mean_solar": 509.846328,
+        "mean_day_length": 14.160849
+      }
+    ],
+    "2006": [
+      {
+        "Year": 2006,
+        "n_hours": 2952,
+        "n_days": 123,
+        "mean_temp": 21.944248,
+        "total_precip": 280.416,
+        "mean_rh": 0.752736,
+        "mean_solar": 465.504859,
+        "mean_day_length": 13.846046
+      }
+    ]
+  },
+  "pdf_reproduction": [
+    {
+      "artifact": "Sensitivity_Fig1",
+      "official_bytes": 90245,
+      "reproduced_bytes": 120976,
+      "official_pages": 1,
+      "reproduced_pages": 1,
+      "pixel_correlation_dpi36": 0.402885,
+      "pixel_MAE_dpi36": 0.246279,
+      "status": "reproduced_and_compared",
+      "label": "Sensitivity Fig1"
+    },
+    {
+      "artifact": "Sensitivity_Fig2",
+      "official_bytes": 167852,
+      "reproduced_bytes": 193765,
+      "official_pages": 1,
+      "reproduced_pages": 1,
+      "pixel_correlation_dpi36": 0.513315,
+      "pixel_MAE_dpi36": 0.094418,
+      "status": "reproduced_and_compared",
+      "label": "Sensitivity Fig2"
+    },
+    {
+      "artifact": "Sensitivity_Fig4",
+      "official_bytes": 23259,
+      "reproduced_bytes": 23064,
+      "official_pages": 1,
+      "reproduced_pages": 1,
+      "pixel_correlation_dpi36": 0.977358,
+      "pixel_MAE_dpi36": 0.001682,
+      "status": "reproduced_and_compared",
+      "label": "Sensitivity Fig4"
+    },
+    {
+      "artifact": "ePhoto_FigS1",
+      "official_bytes": 2638136,
+      "reproduced_bytes": 2639876,
+      "official_pages": 1,
+      "reproduced_pages": 1,
+      "pixel_correlation_dpi36": 0.770904,
+      "pixel_MAE_dpi36": 0.038612,
+      "status": "reproduced_and_compared",
+      "label": "ePhoto FigS1"
+    }
+  ]
+}

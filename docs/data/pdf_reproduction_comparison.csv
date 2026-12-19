@@ -1,0 +1,5 @@
+"artifact","official_bytes","reproduced_bytes","official_pages","reproduced_pages","pixel_correlation_dpi36","pixel_MAE_dpi36","status"
+"Sensitivity_Fig1",90245,120976,1,1,0.402884598857164,0.246278970207196,"reproduced_and_compared"
+"Sensitivity_Fig2",167852,193765,1,1,0.513314542950371,0.0944182339716865,"reproduced_and_compared"
+"Sensitivity_Fig4",23259,23064,1,1,0.9773578841483,0.00168219472574123,"reproduced_and_compared"
+"ePhoto_FigS1",2638136,2639876,1,1,0.770903803984624,0.0386116879236262,"reproduced_and_compared"

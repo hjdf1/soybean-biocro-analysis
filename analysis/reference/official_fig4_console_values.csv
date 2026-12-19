@@ -1,0 +1,7 @@
+metric,official_mean_pct_change,source
+Pod,1.842764,"official run_fig4.R console output (CO2=800, V=J=1.2 vs 1.0, DOY=260)"
+Shoot,2.621363,"official run_fig4.R console output (CO2=800, V=J=1.2 vs 1.0, DOY=260)"
+An_DailyMax,6.332263,"official run_fig4.R console output (CO2=800, V=J=1.2 vs 1.0, DOY=260)"
+An_DailyMean,2.839446,"official run_fig4.R console output (CO2=800, V=J=1.2 vs 1.0, DOY=260)"
+LAI,4.538855,"official run_fig4.R console output (CO2=800, V=J=1.2 vs 1.0, DOY=260)"
+WUE,-0.1482778,"official run_fig4.R console output (CO2=800, V=J=1.2 vs 1.0, DOY=260)"

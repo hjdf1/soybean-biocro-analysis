@@ -1,0 +1,7 @@
+"metric","official_mean_pct_change","source","recomputed_mean_pct_change","abs_diff","within_1e_4"
+"An_DailyMax",6.332263,"official run_fig4.R console output (CO2=800, V=J=1.2 vs 1.0, DOY=260)",6.33226311798602,1.17986020953254e-07,TRUE
+"An_DailyMean",2.839446,"official run_fig4.R console output (CO2=800, V=J=1.2 vs 1.0, DOY=260)",2.83944635380551,3.5380551066666e-07,TRUE
+"LAI",4.538855,"official run_fig4.R console output (CO2=800, V=J=1.2 vs 1.0, DOY=260)",4.5388553047273,3.04727297617546e-07,TRUE
+"Pod",1.842764,"official run_fig4.R console output (CO2=800, V=J=1.2 vs 1.0, DOY=260)",1.8427635147348,4.85265202687657e-07,TRUE
+"Shoot",2.621363,"official run_fig4.R console output (CO2=800, V=J=1.2 vs 1.0, DOY=260)",2.62136313983497,1.39834969381525e-07,TRUE
+"WUE",-0.1482778,"official run_fig4.R console output (CO2=800, V=J=1.2 vs 1.0, DOY=260)",-0.148277757545515,4.24544848443009e-08,TRUE

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Soybean BioCro Analysis"
+  short_description: "Soybean photosynthesis, dry-matter and yield analysis"
+  default_prompt: "Use $soybean-biocro-analysis to preprocess, explore, visualize, and interpret soybean photosynthesis, dry-matter, and yield data with the official Soybean-BioCro repositories."
